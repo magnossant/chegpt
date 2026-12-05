@@ -1,0 +1,3 @@
+import { NextResponse } from 'next/server';
+import { createClient } from '@/lib/supabase/server';
+export async function POST(req:Request){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)return NextResponse.json({error:'Unauthorized'},{status:401});const {message_id,value}=await req.json();if(!['like','dislike'].includes(value))return NextResponse.json({error:'Invalid reaction'},{status:400});const {error}=await supabase.from('reactions').upsert({message_id,user_id:user.id,value},{onConflict:'message_id,user_id'});if(error)return NextResponse.json({error:error.message},{status:400});return NextResponse.json({ok:true});}
